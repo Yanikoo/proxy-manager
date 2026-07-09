@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProxyRequest;
 use App\Models\Proxy;
-use Illuminate\Http\Request;
+use App\Services\ProxyChecker;
 
 class ProxyController extends Controller
 {
@@ -21,17 +22,10 @@ class ProxyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ProxyRequest $request)
     {
-        $validated = $request->validate([
-            'host' => ['required', 'string', 'max:255'],
-            'port' => ['required', 'integer', 'min:1', 'max:65535'],
-            'username' => ['nullable', 'string', 'max:255'],
-            'password' => ['nullable', 'string', 'max:255'],
-        ]);
-
         $proxy = Proxy::query()->create([
-            ...$validated,
+            ...$request->validated(),
             'status' => 'unchecked',
         ]);
 
@@ -49,16 +43,9 @@ class ProxyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Proxy $proxy)
+    public function update(ProxyRequest $request, Proxy $proxy)
     {
-        $validated = $request->validate([
-            'host' => ['required', 'string', 'max:255'],
-            'port' => ['required', 'integer', 'min:1', 'max:65535'],
-            'username' => ['nullable', 'string', 'max:255'],
-            'password' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $proxy->update($validated);
+        $proxy->update($request->validated());
 
         return $proxy;
     }
@@ -71,5 +58,10 @@ class ProxyController extends Controller
         $proxy->delete();
 
         return response()->noContent();
+    }
+
+    public function check(Proxy $proxy, ProxyChecker $checker)
+    {
+        return $checker->check($proxy);
     }
 }
