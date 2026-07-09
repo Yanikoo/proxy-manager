@@ -1,0 +1,1 @@
+export { default as VStatusBadge } from './VStatusBadge.vue'

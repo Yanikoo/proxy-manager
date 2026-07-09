@@ -1,285 +1,95 @@
 <template>
   <main class="page">
-    <section class="headerCard">
-      <div>
-        <p class="eyebrow">
-          Proxy Manager
-        </p>
-
-        <h1 class="title">
-          Управление прокси-серверами
-        </h1>
-
-        <p class="description">
-          Добавляйте прокси, проверяйте статус и управляйте списком в одном интерфейсе.
-        </p>
-      </div>
-    </section>
-
-    <section class="contentCard">
+    <VCard class="headerCard" centered>
+      <p class="eyebrow">
+        Proxy Manager
+      </p>
+      <h1 class="title">
+        Управление прокси-серверами
+      </h1>
+      <p class="description">
+        Добавляйте прокси, проверяйте статус и управляйте списком в одном интерфейсе.
+      </p>
+    </VCard>
+    <VCard class="contentCard">
       <div class="sectionHeader">
         <div>
           <h2 class="sectionTitle">
-            Добавить прокси
+            {{ isEditMode() ? 'Редактировать прокси' : 'Добавить прокси' }}
           </h2>
-
           <p class="sectionDescription">
             Укажите host, port и при необходимости данные авторизации.
           </p>
         </div>
       </div>
-
       <form class="form" @submit.prevent="submitProxyHandler">
-        <label class="field">
-          <span class="label">Host</span>
-
-          <input v-model.trim="form.host" class="input" placeholder="127.0.0.1" type="text">
-        </label>
-
-        <label class="field">
-          <span class="label">Port</span>
-
-          <input v-model.number="form.port" class="input" min="1" max="65535" placeholder="8080" type="number">
-        </label>
-
-        <label class="field">
-          <span class="label">Username</span>
-
-          <input v-model.trim="form.username" class="input" placeholder="optional" type="text">
-        </label>
-
-        <label class="field">
-          <span class="label">Password</span>
-
-          <input v-model.trim="form.password" class="input" placeholder="optional" type="password">
-        </label>
-
-        <button class="button" type="submit" :disabled="isCreating">
-          {{ isCreating ? 'Сохраняем...' : isEditMode() ? 'Сохранить' : 'Добавить прокси' }}
-        </button>
-        <button v-if="isEditMode()" class="button secondaryButton" type="button" :disabled="isCreating"
-          @click="resetForm">
-          Отмена
-        </button>
+        <VInput v-model="form.host" label="Host" placeholder="127.0.0.1" type="text" />
+        <VInput v-model="form.port" label="Port" min="1" max="65535" placeholder="8080" type="number" />
+        <VInput v-model="form.username" label="Username" placeholder="optional" type="text" />
+        <VInput v-model="form.password" label="Password" placeholder="optional" type="password" />
+        <div class="formActions">
+          <VButton type="submit" :disabled="isCreating">
+            {{ isCreating ? 'Сохраняем...' : isEditMode() ? 'Сохранить' : 'Добавить прокси' }}
+          </VButton>
+          <VButton v-if="isEditMode()" variant="secondary" type="button" :disabled="isCreating" @click="resetForm">
+            Отмена
+          </VButton>
+        </div>
       </form>
-    </section>
-
-    <section class="contentCard">
+    </VCard>
+    <VCard class="contentCard">
       <div class="sectionHeader">
         <div>
           <h2 class="sectionTitle">
             Список прокси
           </h2>
-
           <p class="sectionDescription">
             Всего: {{ proxies.length }}
           </p>
         </div>
-
-        <button class="button secondaryButton" type="button" :disabled="isLoading" @click="loadProxies">
-          Обновить
-        </button>
+        <VButton variant="secondary" type="button" :disabled="isLoading" @click="loadProxies">
+          Обновить список
+        </VButton>
       </div>
-
       <p v-if="errorMessage" class="error">
         {{ errorMessage }}
       </p>
-
       <p v-if="isLoading" class="emptyText">
         Загружаем прокси...
       </p>
-
-      <div v-else-if="proxies.length" class="tableWrapper">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Host</th>
-              <th>Port</th>
-              <th>Status</th>
-              <th>Checked at</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr v-for="proxy in proxies" :key="proxy.id">
-              <td>{{ proxy.id }}</td>
-              <td>{{ proxy.host }}</td>
-              <td>{{ proxy.port }}</td>
-              <td>
-                <span class="status">
-                  {{ proxy.status }}
-                </span>
-              </td>
-              <td>{{ proxy.checkedAt ?? 'Не проверялся' }}</td>
-              <td>
-                <div class="actions">
-                  <button class="smallButton" type="button" @click="editProxyHandler(proxy)">
-                    Редактировать
-                  </button>
-
-                  <button class="smallButton" type="button" @click="checkProxyHandler(proxy.id)">
-                    Проверить
-                  </button>
-
-                  <button class="smallButton dangerButton" type="button" @click="deleteProxyHandler(proxy.id)">
-                    Удалить
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
+      <ProxyTable v-else-if="proxies.length" :proxies :getStatusLabel :getCheckedAtLabel @edit="editProxyHandler"
+        @check="checkProxyHandler" @delete="deleteProxyHandler" />
       <p v-else class="emptyText">
         Прокси пока не добавлены.
       </p>
-    </section>
+    </VCard>
   </main>
 </template>
 
 <script setup lang="ts">
-import type { Ref } from 'vue'
-import type { Proxy } from '@/entities/proxy'
+import { onMounted } from 'vue'
 
-import { onMounted, ref } from 'vue'
-import {
-  checkProxy,
-  createProxy,
-  deleteProxy,
-  getProxies,
-  updateProxy,
-} from '@/entities/proxy'
+import { VButton, VCard, VInput } from '@/shared/ui'
 
-interface ProxyForm {
-  host: string
-  port: number | null
-  username: string
-  password: string
-}
+import { useProxyManager } from './model'
+import { ProxyTable } from './ui'
 
-const proxies: Ref<Array<Proxy>> = ref([])
-const isLoading: Ref<boolean> = ref(false)
-const isCreating: Ref<boolean> = ref(false)
-const errorMessage: Ref<string | null> = ref(null)
-const editingProxyId: Ref<number | null> = ref(null)
-
-const form: Ref<ProxyForm> = ref({
-  host: '',
-  port: null,
-  username: '',
-  password: '',
-})
-
-const resetForm = (): void => {
-  editingProxyId.value = null
-
-  form.value = {
-    host: '',
-    port: null,
-    username: '',
-    password: '',
-  }
-}
-
-const loadProxies = async (): Promise<void> => {
-  isLoading.value = true
-  errorMessage.value = null
-
-  try {
-    proxies.value = await getProxies()
-  } catch {
-    errorMessage.value = 'Не удалось загрузить список прокси'
-  } finally {
-    isLoading.value = false
-  }
-}
-
-const submitProxyHandler = async (): Promise<void> => {
-  if (!form.value.host || form.value.port === null) {
-    errorMessage.value = 'Заполните host и port'
-    return
-  }
-
-  isCreating.value = true
-  errorMessage.value = null
-
-  const payload = {
-    host: form.value.host,
-    port: form.value.port,
-    username: form.value.username || null,
-    password: form.value.password || null,
-  }
-
-  try {
-    if (editingProxyId.value !== null) {
-      const updatedProxy = await updateProxy(editingProxyId.value, payload)
-
-      proxies.value = proxies.value.map((proxy: Proxy): Proxy => {
-        if (proxy.id !== updatedProxy.id) return proxy
-
-        return updatedProxy
-      })
-
-      resetForm()
-      return
-    }
-
-    const proxy = await createProxy(payload)
-
-    proxies.value = [proxy, ...proxies.value]
-    resetForm()
-  } catch {
-    errorMessage.value = editingProxyId.value === null
-      ? 'Не удалось добавить прокси'
-      : 'Не удалось обновить прокси'
-  } finally {
-    isCreating.value = false
-  }
-}
-
-const isEditMode = (): boolean => editingProxyId.value !== null
-
-const editProxyHandler = (proxy: Proxy): void => {
-  editingProxyId.value = proxy.id
-
-  form.value = {
-    host: proxy.host,
-    port: proxy.port,
-    username: proxy.username ?? '',
-    password: proxy.password ?? '',
-  }
-}
-
-const checkProxyHandler = async (id: number): Promise<void> => {
-  errorMessage.value = null
-
-  try {
-    const checkedProxy = await checkProxy(id)
-
-    proxies.value = proxies.value.map((proxy: Proxy): Proxy => {
-      if (proxy.id !== checkedProxy.id) return proxy
-
-      return checkedProxy
-    })
-  } catch {
-    errorMessage.value = 'Не удалось проверить прокси'
-  }
-}
-
-const deleteProxyHandler = async (id: number): Promise<void> => {
-  errorMessage.value = null
-
-  try {
-    await deleteProxy(id)
-
-    proxies.value = proxies.value.filter((proxy: Proxy): boolean => proxy.id !== id)
-  } catch {
-    errorMessage.value = 'Не удалось удалить прокси'
-  }
-}
+const {
+  proxies,
+  form,
+  isLoading,
+  isCreating,
+  errorMessage,
+  loadProxies,
+  submitProxyHandler,
+  editProxyHandler,
+  checkProxyHandler,
+  deleteProxyHandler,
+  resetForm,
+  isEditMode,
+  getStatusLabel,
+  getCheckedAtLabel,
+} = useProxyManager()
 
 onMounted((): void => {
   loadProxies()
@@ -289,50 +99,47 @@ onMounted((): void => {
 <style scoped lang="scss">
 .page {
   min-height: 100vh;
-  padding: 4rem 1.6rem;
-}
-
-.headerCard,
-.contentCard {
-  max-width: 110rem;
-  margin: 0 auto;
-  border: 0.1rem solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(1.2rem);
+  padding: 4rem 1.6rem 6rem;
+  background: var(--background-secondary, #f3f6f9);
 }
 
 .headerCard {
-  padding: 3.2rem;
+  position: relative;
+  padding: 5.6rem 3.2rem 4.8rem;
+  border: 0.1rem solid var(--color-border, #d7dde5);
+  background: var(--color-surface, #ffffff);
 }
 
 .contentCard {
-  margin-top: 2rem;
-  padding: 2.4rem;
+  margin-top: 2.4rem;
+  border: 0.1rem solid var(--color-border, #d7dde5);
+  background: var(--color-surface, #ffffff);
 }
 
 .eyebrow {
-  margin: 0 0 1.2rem;
-  color: var(--color-primary);
+  position: absolute;
+  top: 2.4rem;
+  left: 3.2rem;
+  margin: 0;
+  color: var(--color-primary, #38bdf8);
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .title {
-  max-width: 68rem;
-  margin: 0;
-  font-size: clamp(3.2rem, 7vw, 7.2rem);
+  max-width: 72rem;
+  margin: 0 auto;
+  font-size: 6.2rem;
   line-height: 0.95;
   letter-spacing: -0.08em;
 }
 
 .description {
   max-width: 52rem;
-  margin: 2rem 0 0;
-  color: var(--color-text-muted);
+  margin: 2rem auto 0;
+  color: var(--color-text-muted, #667085);
   font-size: 1.7rem;
   line-height: 1.7;
 }
@@ -342,162 +149,92 @@ onMounted((): void => {
   align-items: center;
   justify-content: space-between;
   gap: 1.6rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.4rem;
 }
 
 .sectionTitle {
   margin: 0;
   font-size: 2.4rem;
+  line-height: 1.2;
 }
 
 .sectionDescription {
-  margin: 0.4rem 0 0;
-  color: var(--color-text-muted);
+  margin: 0.6rem 0 0;
+  color: var(--color-text-muted, #667085);
   font-size: 1.4rem;
 }
 
 .form {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 1.2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
   align-items: flex-end;
+  padding: 2rem;
+  border: 0.1rem solid var(--color-border, #d7dde5);
+  border-radius: 2rem;
+  background: var(--background-secondary, #f3f6f9);
 }
 
-.field {
+.formActions {
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.label {
-  color: var(--color-text-muted);
-  font-size: 1.3rem;
-}
-
-.input {
-  width: 100%;
-  height: 4.4rem;
-  padding: 0 1.2rem;
-  border: 0.1rem solid var(--color-border);
-  border-radius: var(--radius-md);
-  outline: none;
-  color: var(--color-text);
-  background: rgba(15, 23, 42, 0.72);
-  transition:
-    border-color var(--transition-base),
-    box-shadow var(--transition-base);
-
-  &:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 0.3rem rgba(56, 189, 248, 0.16);
-  }
-}
-
-.button,
-.smallButton {
-  border: 0;
-  border-radius: var(--radius-md);
-  color: #07111f;
-  background: var(--color-primary);
-  font-weight: 700;
-  transition:
-    background var(--transition-base),
-    transform var(--transition-base),
-    opacity var(--transition-base);
-
-  &:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-    transform: translateY(-0.1rem);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-}
-
-.button {
-  min-height: 4.4rem;
-  padding: 0 1.6rem;
-}
-
-.secondaryButton {
-  min-height: 4rem;
-}
-
-.smallButton {
-  min-height: 3.2rem;
-  padding: 0 1.2rem;
-  font-size: 1.3rem;
-}
-
-.dangerButton {
-  color: #fff;
-  background: var(--color-danger);
-
-  &:hover:not(:disabled) {
-    background: #dc2626;
-  }
-}
-
-.tableWrapper {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1.4rem;
-
-  th,
-  td {
-    padding: 1.2rem;
-    border-bottom: 0.1rem solid var(--color-border);
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--color-text-muted);
-    font-weight: 600;
-  }
-
-  td {
-    color: var(--color-text);
-  }
-}
-
-.status {
-  display: inline-flex;
-  padding: 0.4rem 0.8rem;
-  border-radius: 10rem;
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--color-text-muted);
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.actions {
-  display: flex;
-  gap: 0.8rem;
+  justify-content: flex-end;
+  gap: 1.6rem;
+  margin-top: 0.8rem;
 }
 
 .emptyText,
 .error {
   margin: 0;
   padding: 1.6rem;
-  border-radius: var(--radius-md);
+  border: 0.1rem solid var(--color-border, #d7dde5);
+  border-radius: 1.6rem;
   font-size: 1.4rem;
 }
 
 .emptyText {
-  color: var(--color-text-muted);
-  background: rgba(15, 23, 42, 0.48);
+  color: var(--color-text-muted, #667085);
+  background: var(--background-secondary, #f3f6f9);
 }
 
 .error {
   margin-bottom: 1.6rem;
-  color: #fecaca;
-  background: rgba(239, 68, 68, 0.14);
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+@media (max-width: 1100px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .headerCard {
+    padding: 5.6rem 2rem 3.2rem;
+  }
+
+  .title {
+    font-size: 4.2rem;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form {
+    grid-template-columns: 1fr;
+  }
+
+  .formActions {
+    flex-direction: column;
+  }
+
+  .formActions :deep(.vButton),
+  .sectionHeader :deep(.vButton) {
+    width: 100%;
+  }
 }
 </style>
