@@ -1,0 +1,41 @@
+{
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "compilerOptions": {
+        "strict": true,
+        "noImplicitAny": true,
+        "target": "ES2022",
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "types": [
+            "node",
+            "vite/client"
+        ],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true,
+        "sourceMap": true,
+        "noFallthroughCasesInSwitch": true,
+        "incremental": true,
+        "baseUrl": ".",
+        "paths": {
+            "@/*": [
+                "resources/vue/*"
+            ]
+        }
+    },
+    "include": [
+        "resources/vue/**/*.ts",
+        "resources/vue/**/*.vue",
+        "resources/vue/**/*.d.ts"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}
