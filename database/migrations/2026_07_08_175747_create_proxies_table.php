@@ -11,18 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('proxies', function (Blueprint $table) {
-    $table->id();
+        Schema::create('proxies', function (Blueprint $table) {
+            $table->id();
 
-    $table->string('host');
-    $table->unsignedInteger('port');
-    $table->string('username')->nullable();
-    $table->string('password')->nullable();
-    $table->string('status')->default('unchecked');
-    $table->timestamp('checked_at')->nullable();
+            $table->string('host');
+            $table->unsignedInteger('port');
+            $table->string('username')->nullable();
+            $table->string('password')->nullable();
+            $table->string('status')->default('unchecked');
+            $table->timestamp('checked_at')->nullable();
 
-    $table->timestamps();
-});
+            $table->timestamps();
+        });
     }
 
     /**
