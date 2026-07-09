@@ -1,0 +1,14 @@
+$screenMobile: 640px;
+$screenLaptop: 1280px;
+
+@mixin laptops {
+  @media screen and (max-width: $screenLaptop) {
+    @content;
+  }
+}
+
+@mixin mobiles {
+  @media screen and (max-width: $screenMobile) {
+    @content;
+  }
+}

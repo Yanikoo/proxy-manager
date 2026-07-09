@@ -1,0 +1,5 @@
+@mixin firefox {
+  @supports (-moz-appearance: none) {
+    @content;
+  }
+}

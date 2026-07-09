@@ -29,16 +29,16 @@
   max-width: 96rem;
   margin: 0 auto;
   padding: 3.2rem;
-  border: 0.1rem solid rgba(148, 163, 184, 0.22);
-  border-radius: 2.4rem;
-  background: rgba(15, 23, 42, 0.72);
-  box-shadow: 0 2.4rem 8rem rgba(0, 0, 0, 0.28);
+  border: 0.1rem solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(1.2rem);
 }
 
 .eyebrow {
   margin: 0 0 1.2rem;
-  color: #38bdf8;
+  color: var(--color-primary);
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -56,7 +56,7 @@
 .description {
   max-width: 52rem;
   margin: 2rem 0 0;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 1.7rem;
   line-height: 1.7;
 }

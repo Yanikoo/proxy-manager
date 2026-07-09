@@ -1,0 +1,335 @@
+@use 'mixins';
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  vertical-align: baseline;
+}
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+main,
+menu,
+nav,
+section,
+summary {
+  display: block;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricprecision;
+}
+
+html {
+  height: 100%;
+  box-sizing: border-box;
+  font-size: 62.5%;
+  font-family: 'Inter Variable', Inter, Arial, sans-serif;
+  color: var(--text-primary);
+}
+
+body {
+  height: 100%;
+  width: 100%;
+  line-height: 1;
+}
+
+#app {
+  height: 100%;
+}
+
+body,
+input,
+textarea,
+select,
+button,
+a {
+  font:
+    1.6rem 'Inter Variable',
+    Inter,
+    Arial,
+    sans-serif;
+  line-height: 1;
+  color: var(--text-primary);
+  text-decoration: none;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.golos {
+  font-family: 'Golos Text', Arial, sans-serif;
+}
+
+.commonScroll,
+.ql-editor {
+  @include mixins.firefox {
+    scrollbar-width: thin;
+    scrollbar-color: var(--buttons-icon-btn-default) var(--background-secondary);
+  }
+
+  &::-webkit-scrollbar {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 2px;
+    border: 0;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--background-secondary);
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--buttons-icon-btn-default);
+    width: 0.4rem;
+    border-radius: 2px;
+    border: 0;
+  }
+}
+
+.inputField,
+.textInput,
+.selectInput {
+  padding: 0.3rem 0.3rem 0.3rem 0.7rem;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xs);
+  background: var(--background-primary);
+  transition: 0.5s ease border-color;
+  cursor: pointer;
+
+  &:hover,
+  &.hover {
+    border-color: var(--buttons-border-secondary-default);
+  }
+
+  &:focus,
+  &.focus {
+    border-color: var(--buttons-border-secondary-default);
+    box-shadow: 0 0 0 2px var(--grey-20);
+  }
+
+  &.hasValue {
+    .value {
+      color: var(--text-primary);
+    }
+  }
+
+  &.error {
+    border-color: var(--secondary-default);
+  }
+
+  &:disabled,
+  &.disabled,
+  &.filled {
+    pointer-events: none;
+  }
+
+  &:disabled,
+  &.disabled {
+    background: var(--background-tertiary);
+    opacity: 0.5;
+  }
+
+  &.filled {
+    background: var(--background-secondary);
+  }
+
+  &.value,
+  .value {
+    margin-left: 0.4rem;
+    color: var(--text-tertiary);
+    font-size: 1.4rem;
+    line-height: 2.2rem;
+
+    &::placeholder {
+      color: var(--text-tertiary);
+    }
+  }
+
+  &.S {
+    border-radius: var(--radius-s);
+  }
+
+  &.M,
+  &.L {
+    .icon {
+      &.icon {
+        width: 2rem;
+        height: 2rem;
+      }
+    }
+
+    .value {
+      margin-left: 0.8rem;
+      font-size: 1.4rem;
+      line-height: 2.2rem;
+    }
+  }
+
+  &.M {
+    padding: 0.7rem;
+    border-radius: var(--radius-sm);
+  }
+
+  &.L {
+    padding: 1.1rem;
+    border-radius: var(--radius-m);
+  }
+
+  &::placeholder {
+    color: var(--text-tertiary);
+    opacity: 1;
+  }
+
+  .icon {
+    &.icon {
+      width: 1.6rem;
+      height: 1.6rem;
+      color: var(--icon-secondary);
+    }
+  }
+}
+
+.skeleton {
+  animation: skeleton-loading 1.5s linear infinite alternate;
+  border-radius: 4px;
+}
+
+.shadow {
+  box-shadow: var(--shadow-secondary);
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background: hsl(210, 11%, 80%);
+  }
+
+  100% {
+    background: hsl(210, 11%, 95%);
+  }
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    position: fixed;
+    width: 100%;
+    height: 100dvh;
+    background: var(--background-secondary);
+  }
+
+  #app {
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+:root {
+  --visible-viewport-height: 100dvh;
+  --viewport-offset-top: 0px;
+}
+
+.is-mobile .mainView {
+  height: var(--visible-viewport-height);
+  transition: height 0.15s ease;
+}
