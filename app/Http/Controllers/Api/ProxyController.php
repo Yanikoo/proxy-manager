@@ -44,11 +44,17 @@ class ProxyController extends Controller
      * Update the specified resource in storage.
      */
     public function update(ProxyRequest $request, Proxy $proxy)
-    {
-        $proxy->update($request->validated());
+{
+    $validated = $request->validated();
 
-        return $proxy;
+    if (empty($validated['password'])) {
+        unset($validated['password']);
     }
+
+    $proxy->update($validated);
+
+    return $proxy;
+}
 
     /**
      * Remove the specified resource from storage.

@@ -15,6 +15,10 @@ class Proxy extends Model
         'checked_at',
     ];
 
+    protected $hidden = [
+        'password',
+    ];
+
     protected $casts = [
         'checked_at' => 'datetime',
         'port' => 'integer',
