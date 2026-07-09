@@ -57,8 +57,9 @@
       <p v-if="isLoading" class="emptyText">
         Загружаем прокси...
       </p>
-      <ProxyTable v-else-if="proxies.length" :proxies :getStatusLabel :getCheckedAtLabel @edit="editProxyHandler"
-        @check="checkProxyHandler" @delete="deleteProxyHandler" />
+      <ProxyTable v-else-if="proxies.length" :proxies="proxies" :get-status-label="getStatusLabel"
+        :get-checked-at-label="getCheckedAtLabel" @edit="editProxyHandler" @check="checkProxyHandler"
+        @delete="deleteProxyHandler" />
       <p v-else class="emptyText">
         Прокси пока не добавлены.
       </p>
@@ -70,7 +71,6 @@
 import { onMounted } from 'vue'
 
 import { VButton, VCard, VInput } from '@/shared/ui'
-
 import { useProxyManager } from './model'
 import { ProxyTable } from './ui'
 
